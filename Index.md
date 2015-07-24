@@ -1,1 +1,0 @@
-[Serialisation format](https://github.com/twittner/proteus/wiki/Serialisation-format)
