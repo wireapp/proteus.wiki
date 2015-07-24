@@ -64,7 +64,6 @@ PreKey = [
     prekey-id  : uint,
     secret-key : bstr,
     public-key : bstr
-
 ]
 ```
 
