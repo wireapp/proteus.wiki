@@ -88,7 +88,7 @@ Session = [
     local-identity  : bstr, ; public key
     remote-identity : bstr, ; public key
     pending-prekey  : ?[ prekey-id: uint, public-key: bstr ],
-    session-states  : [ SessionState ]
+    session-states  : [+ SessionState ]
 ]
 ```
 
@@ -97,11 +97,11 @@ Session = [
 ```
 SessionState = (
     session-tag          : bstr,
-    receive-chains       : [ ReceiveChain ],
+    receive-chains       : [+ ReceiveChain ],
     send-chain           : SendChain
     root-key             : bstr,
     counter              : uint,
-    skipped-message-keys : [ MessageKeys ]
+    skipped-message-keys : [* MessageKeys ]
 )
 ```
 
