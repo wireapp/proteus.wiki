@@ -6,12 +6,11 @@ sections describe the serialised structure definitions using [CDDL][3] syntax.
 ## Envelope
 
 ```
-; Version 1
-Envelope = [
-    version : uint,
-    mac     : bstr,
-    message : bstr ; Message as embedded CBOR.
-]
+Envelope = {
+    0: uint, ;; Version
+    1: bstr, ;; MAC
+    2: bstr  ;; Message as embedded CBOR.
+}
 ```
 
 ## Message
@@ -23,123 +22,122 @@ Message = (1, PlainMessage) / (2, PreKeyMessage)
 ### Plain message
 
 ```
-PlainMessage = (
-    session-tag      : bstr,
-    counter          : uint,
-    previous-counter : uint,
-    ratchet-key      : bstr,
-    cipher-text      : bstr
-)
+PlainMessage = {
+    0: bstr, ;; Session tag
+    1: uint, ;; Counter
+    2: uint, ;; Previous counter
+    3: bstr, ;; Ratchet key
+    4: bstr  ;; Cipher text
+}
 ```
 
 ### PreKey message
 
 ```
-PreKeyMessage = (
-    prekey-id    : uint,
-    base-key     : bstr, ; public key
-    identity-key : bstr, ; public key
+PreKeyMessage = {
+    0: uint, ;; Prekey ID
+    1: bstr, ;; Public Base key
+    2: bstr, ;; Public Identity key
     PlainMessage
-)
+}
 ```
 
 ## PreKey bundle
 
 ```
-; Version 1
-PreKeyBundle = [
-    version             : uint,
-    prekey-id           : uint,
-    public-key          : bstr,
-    public-identity-key : bstr
-]
+PreKeyBundle = {
+    0: uint, ;; Version
+    1: uint, ;; Prekey ID
+    2: bstr, ;; Public key
+    3: bstr  ;; Public identity key
+}
 ```
 
 ## PreKey
 
 ```
-; Version 1
-PreKey = [
-    version    : uint,
-    prekey-id  : uint,
-    secret-key : bstr,
-    public-key : bstr
-]
+PreKey = {
+    0: uint, ;; Version
+    1: uint, ;; Prekey ID
+    2: bstr, ;; Secret key
+    3: bstr  ;; Public key
+}
 ```
 
 ## Identity key
 
 ```
-; Version 1
-IdentityKey = [
-    version    : uint,
-    secret-key : bstr,
-    public-key : bstr
-]
+IdentityKey = {
+    0: uint, ;; Version
+    1: bstr, ;; Secret key
+    2: bstr  ;; Public key
+}
 ```
 
 ## Session
 
 ```
-; Version 1
-Session = [
-    version         : uint,
-    session-tag     : bstr,
-    local-identity  : bstr, ; public key
-    remote-identity : bstr, ; public key
-    pending-prekey  : ?[ prekey-id: uint, public-key: bstr ],
-    session-states  : [+ SessionState ]
-]
+Session = {
+    0: uint,  ;; Version
+    1: bstr,  ;; Session tag
+    2: bstr,  ;; Local identity public key
+    3: bstr,  ;; Remote identity public key
+    4: ?{
+        0: uint, ;; Prekey ID
+        1: bstr  ;; Public prekey
+    },
+    5: [+ SessionState ]
+}
 ```
 
 ### Session state
 
 ```
-SessionState = (
-    session-tag          : bstr,
-    receive-chains       : [+ ReceiveChain ],
-    send-chain           : SendChain
-    root-key             : bstr,
-    counter              : uint,
-    skipped-message-keys : [* MessageKeys ]
-)
+SessionState = {
+    0: bstr,              ;; Session tag
+    1: [+ ReceiveChain ],
+    2: SendChain
+    3: bstr,              ;; Root key
+    4: uint,              ;; Counter
+    5: [* MessageKeys ]   ;; Skipped message keys
+}
 ```
 
 #### Receive chain
 
 ```
-ReceiveChain = (
-    ChainKey,
-    ratchet-key : bstr
-)
+ReceiveChain = {
+    0: ChainKey,
+    1: bstr      ;; Ratchet key
+}
 ```
 
 #### Send chain
 
 ```
-SendChain = (
-    ChainKey,
-    secret-ratchet_key : bstr,
-    public-ratchet_key : bstr
+SendChain = {
+    0: ChainKey,
+    1: bstr, ;; Secret ratchet key
+    2: bstr  ;; Public ratchet key
 )
 ```
 
 ##### Chain key
 
 ```
-ChainKey = (
-    mac-key : bstr,
-    counter : uint
-)
+ChainKey = {
+    0: bstr, ;; MAC key
+    1 : uint ;; Counter
+}
 ```
 
 #### Message keys
 
 ```
-MessageKeys = (
-    cipher-key : bstr,
-    mac-key    : bstr,
-    counter    : uint
+MessageKeys = {
+    0: bstr, ;; Cipher key
+    1: bstr, ;; MAC key
+    2: uint  ;; Counter
 )
 ```
 
