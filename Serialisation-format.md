@@ -127,7 +127,7 @@ SendChain = {
 ```
 ChainKey = {
     0: bstr, ;; MAC key
-    1 : uint ;; Counter
+    1: uint ;; Counter
 }
 ```
 
