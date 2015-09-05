@@ -49,7 +49,8 @@ PreKeyBundle = {
     0: uint, ;; Version
     1: uint, ;; Prekey ID
     2: bstr, ;; Public key
-    3: bstr  ;; Public identity key
+    3: bstr, ;; Public identity key
+    4: ?bstr ;; Signature of public key
 }
 ```
 
@@ -86,7 +87,7 @@ Session = {
         0: uint, ;; Prekey ID
         1: bstr  ;; Public prekey
     },
-    5: [+ SessionState ]
+    5: {+ bstr => SessionState } ;; Map of session tags to session states
 }
 ```
 
@@ -94,12 +95,11 @@ Session = {
 
 ```
 SessionState = {
-    0: bstr,              ;; Session tag
-    1: [+ ReceiveChain ],
-    2: SendChain
-    3: bstr,              ;; Root key
-    4: uint,              ;; Counter
-    5: [* MessageKeys ]   ;; Skipped message keys
+    0: [+ ReceiveChain ],
+    1: SendChain
+    2: bstr,              ;; Root key
+    3: uint,              ;; Counter
+    4: [* MessageKeys ]   ;; Skipped message keys
 }
 ```
 
