@@ -37,7 +37,7 @@ PlainMessage = {
 PreKeyMessage = {
     0: uint, ;; Prekey ID
     1: bstr, ;; Public Base key
-    2: bstr, ;; Public Identity key
+    2: bstr  ;; Public Identity key
     PlainMessage
 }
 ```
@@ -98,8 +98,7 @@ SessionState = {
     0: [+ ReceiveChain ],
     1: SendChain
     2: bstr,              ;; Root key
-    3: uint,              ;; Counter
-    4: [* MessageKeys ]   ;; Skipped message keys
+    3: uint               ;; Counter
 }
 ```
 
@@ -108,7 +107,8 @@ SessionState = {
 ```
 ReceiveChain = {
     0: ChainKey,
-    1: bstr      ;; Ratchet key
+    1: bstr,            ;; Ratchet key
+    2: [* MessageKeys ] ;; Skipped message keys
 }
 ```
 
@@ -127,7 +127,7 @@ SendChain = {
 ```
 ChainKey = {
     0: bstr, ;; MAC key
-    1: uint ;; Counter
+    1: uint  ;; Counter
 }
 ```
 
