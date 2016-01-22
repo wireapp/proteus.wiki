@@ -8,7 +8,7 @@ sections describe the serialised structure definitions using [CDDL][3] syntax.
 ```
 Envelope = {
     0: uint, ;; Version
-    1: bstr, ;; MAC
+    1: Mac,
     2: bstr  ;; Message as embedded CBOR.
 }
 ```
@@ -23,11 +23,11 @@ Message = (1, PlainMessage) / (2, PreKeyMessage)
 
 ```
 PlainMessage = {
-    0: bstr, ;; Session tag
-    1: uint, ;; Counter
-    2: uint, ;; Previous counter
-    3: bstr, ;; Ratchet key
-    4: bstr  ;; Cipher text
+    0: bstr,      ;; Session tag
+    1: uint,      ;; Counter (u32)
+    2: uint,      ;; Previous counter (u32)
+    3: PublicKey, ;; Ratchet key
+    4: bstr       ;; Cipher text
 }
 ```
 
@@ -35,9 +35,9 @@ PlainMessage = {
 
 ```
 PreKeyMessage = {
-    0: uint, ;; Prekey ID
-    1: bstr, ;; Public Base key
-    2: bstr  ;; Public Identity key
+    0: uint,       ;; Prekey ID (u16)
+    1: PublicKey,
+    2: IdentityKey
     PlainMessage
 }
 ```
@@ -46,11 +46,11 @@ PreKeyMessage = {
 
 ```
 PreKeyBundle = {
-    0: uint, ;; Version
-    1: uint, ;; Prekey ID
-    2: bstr, ;; Public key
-    3: bstr, ;; Public identity key
-    4: ?bstr ;; Signature of public key
+    0: uint,        ;; Version
+    1: uint,        ;; Prekey ID (u16)
+    2: PublicKey,
+    3: IdentityKey,
+    4: ?Signature   ;; Signature of public key
 }
 ```
 
@@ -58,10 +58,10 @@ PreKeyBundle = {
 
 ```
 PreKey = {
-    0: uint, ;; Version
-    1: uint, ;; Prekey ID
-    2: bstr, ;; Secret key
-    3: bstr  ;; Public key
+    0: uint,      ;; Version
+    1: uint,      ;; Prekey ID (u16)
+    2: SecretKey,
+    3: PublicKey  ;; Public key
 }
 ```
 
@@ -69,9 +69,9 @@ PreKey = {
 
 ```
 IdentityKey = {
-    0: uint, ;; Version
-    1: bstr, ;; Secret key
-    2: bstr  ;; Public key
+    0: uint,      ;; Version
+    1: SecretKey,
+    2: PublicKey
 }
 ```
 
@@ -79,13 +79,13 @@ IdentityKey = {
 
 ```
 Session = {
-    0: uint,  ;; Version
-    1: bstr,  ;; Session tag
-    2: bstr,  ;; Local identity public key
-    3: bstr,  ;; Remote identity public key
+    0: uint,      ;; Version
+    1: bstr,      ;; Session tag
+    2: PublicKey, ;; Local identity
+    3: PublicKey, ;; Remote identity public key
     4: ?{
-        0: uint, ;; Prekey ID
-        1: bstr  ;; Public prekey
+        0: uint,     ;; Prekey ID
+        1: PublicKey ;; Public prekey
     },
     5: {+ bstr => SessionState } ;; Map of session tags to session states
 }
@@ -97,7 +97,7 @@ Session = {
 SessionState = {
     0: [+ ReceiveChain ],
     1: SendChain
-    2: bstr,              ;; Root key
+    2: RootKey
     3: uint               ;; Counter
 }
 ```
@@ -107,7 +107,7 @@ SessionState = {
 ```
 ReceiveChain = {
     0: ChainKey,
-    1: bstr,            ;; Ratchet key
+    1: PublicKey,       ;; Ratchet key
     2: [* MessageKeys ] ;; Skipped message keys
 }
 ```
@@ -117,8 +117,7 @@ ReceiveChain = {
 ```
 SendChain = {
     0: ChainKey,
-    1: bstr, ;; Secret ratchet key
-    2: bstr  ;; Public ratchet key
+    1: KeyPair
 )
 ```
 
@@ -126,7 +125,7 @@ SendChain = {
 
 ```
 ChainKey = {
-    0: bstr, ;; MAC key
+    0: MacKey
     1: uint  ;; Counter
 }
 ```
@@ -135,10 +134,22 @@ ChainKey = {
 
 ```
 MessageKeys = {
-    0: bstr, ;; Cipher key
-    1: bstr, ;; MAC key
-    2: uint  ;; Counter
+    0: CipherKey,
+    1: MacKey,
+    2: uint       ;; Counter
 )
+```
+
+## Various
+
+```
+KeyPair   = { 0: SecretKey, 1: PublicKey }
+PulicKey  = { 0: bstr }
+SecretKey = { 0: bstr }
+Signature = { 0: bstr }
+Mac       = { 0: bstr }
+MacKey    = { 0: bstr }
+CipherKey = { 0: bstr }
 ```
 
 [1]: http://cbor.io
