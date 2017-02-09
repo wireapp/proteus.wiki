@@ -144,7 +144,7 @@ MessageKeys = {
 
 ```
 KeyPair   = { 0: SecretKey, 1: PublicKey }
-PulicKey  = { 0: bstr }
+PublicKey = { 0: bstr }
 SecretKey = { 0: bstr }
 Signature = { 0: bstr }
 Mac       = { 0: bstr }
